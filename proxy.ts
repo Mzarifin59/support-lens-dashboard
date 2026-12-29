@@ -1,11 +1,25 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { getSupabaseConfig } from '@/lib/supabase/config'
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request })
+  const pathname = request.nextUrl.pathname
+  const config = getSupabaseConfig()
+
+  if ('error' in config) {
+    if (pathname === '/login') return response
+
+    const destination = request.nextUrl.clone()
+    destination.pathname = '/login'
+    destination.search = ''
+    destination.searchParams.set('error', 'supabase-config')
+    return NextResponse.redirect(destination)
+  }
+
   const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    config.supabaseUrl,
+    config.supabaseAnonKey,
     {
       cookieOptions: { secure: process.env.NODE_ENV === 'production' },
       cookies: {
@@ -22,7 +36,6 @@ export async function proxy(request: NextRequest) {
   )
 
   const { data: { user } } = await supabase.auth.getUser()
-  const pathname = request.nextUrl.pathname
 
   if (pathname === '/login') {
     if (user) {

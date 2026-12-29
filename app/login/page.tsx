@@ -51,6 +51,7 @@ function LoginForm() {
   }
 
   const profileError = searchParams.get('error') === 'profile'
+  const supabaseConfigError = searchParams.get('error') === 'supabase-config'
 
   return (
     <main className="login-page">
@@ -71,7 +72,7 @@ function LoginForm() {
           <form onSubmit={handleSubmit} className="login-form">
             <div className="form-field"><Label htmlFor="email">Email</Label><div className="input-with-icon"><Mail size={17} aria-hidden="true" /><Input id="email" type="email" autoComplete="username" placeholder="nama@perusahaan.com" value={email} onChange={(event) => setEmail(event.target.value)} required /></div></div>
             <div className="form-field"><div className="label-row"><Label htmlFor="password">Password</Label></div><div className="input-with-icon"><LockKeyhole size={17} aria-hidden="true" /><Input id="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" placeholder="Masukkan password" value={password} onChange={(event) => setPassword(event.target.value)} required /><button type="button" className="password-toggle" aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'} onClick={() => setShowPassword((value) => !value)}>{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}</button></div></div>
-            {(error || profileError) && <p className="form-error" role="alert">{error || 'Akun ini belum memiliki profil akses SupportLens. Hubungi administrator.'}</p>}
+            {(error || profileError || supabaseConfigError) && <p className="form-error" role="alert">{error || (supabaseConfigError ? 'Autentikasi Supabase belum dikonfigurasi untuk project yang benar.' : 'Akun ini belum memiliki profil akses SupportLens. Hubungi administrator.')}</p>}
             <Button type="submit" disabled={busy} className="login-submit">{busy ? 'Memeriksa akun…' : <>Masuk <ArrowRight size={17} /></>}</Button>
           </form>
           <p className="login-note"><LockKeyhole size={14} /> Akses dilindungi autentikasi dan kebijakan Supabase.</p>
