@@ -25,16 +25,29 @@ function LoginForm() {
     event.preventDefault()
     setBusy(true)
     setError('')
-    const supabase = createClient()
-    const { error: authError } = await supabase.auth.signInWithPassword({ email, password })
-    if (authError) {
-      setError(authError.status === 429 ? 'Terlalu banyak percobaan. Coba lagi sebentar.' : 'Email atau password tidak sesuai.')
+    try {
+      const supabase = createClient()
+      const { error: authError } = await supabase.auth.signInWithPassword({ email, password })
+
+      if (authError) {
+        if (authError.status === 429) {
+          setError('Terlalu banyak percobaan. Coba lagi sebentar.')
+        } else if (authError.code === 'invalid_credentials') {
+          setError('Email atau password tidak sesuai.')
+        } else {
+          setError(authError.message)
+        }
+        return
+      }
+
+      const next = searchParams.get('next')
+      router.replace(next?.startsWith('/') && !next.startsWith('//') ? next : '/ringkasan')
+      router.refresh()
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Terjadi kesalahan saat masuk.')
+    } finally {
       setBusy(false)
-      return
     }
-    const next = searchParams.get('next')
-    router.replace(next?.startsWith('/') && !next.startsWith('//') ? next : '/ringkasan')
-    router.refresh()
   }
 
   const profileError = searchParams.get('error') === 'profile'
